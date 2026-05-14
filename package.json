@@ -1,0 +1,17 @@
+{
+  "name": "chess-mcp-deploy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serverless Framework deployment scaffolding for chess-mcp on AWS Lambda.",
+  "scripts": {
+    "deploy": "serverless deploy",
+    "deploy:prod": "serverless deploy --stage prod",
+    "remove": "serverless remove",
+    "logs": "serverless logs -f mcp -t",
+    "info": "serverless info"
+  },
+  "devDependencies": {
+    "serverless": "^3.40.0",
+    "serverless-python-requirements": "^6.1.1"
+  }
+}

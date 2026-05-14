@@ -1,0 +1,12 @@
+# Runtime dependencies for the AWS Lambda zip package. Kept in sync with the
+# [project].dependencies block in pyproject.toml — bump both together. Regenerate
+# (after editing pyproject.toml) with:
+#
+#   uv export --no-dev --no-hashes --format requirements-txt > requirements.txt
+#
+# serverless-python-requirements installs these into the deployment artifact.
+mcp[cli]>=1.21.0
+httpx>=0.28.0
+python-dotenv>=1.0.0
+structlog>=23.0.0
+fastmcp>=2.11.3

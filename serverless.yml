@@ -1,0 +1,64 @@
+service: chess-mcp
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: python3.12
+  architecture: x86_64
+  region: ${env:AWS_REGION, 'us-east-1'}
+  stage: ${opt:stage, 'prod'}
+  memorySize: 1024
+  timeout: 60
+  logRetentionInDays: 14
+  environment:
+    # AWS Lambda Web Adapter wraps the managed Python runtime: incoming Function
+    # URL requests are proxied to a local HTTP server on $PORT instead of going
+    # through the normal handler dispatch.
+    AWS_LAMBDA_EXEC_WRAPPER: /opt/bootstrap
+    PORT: '8080'
+    PYTHONUNBUFFERED: '1'
+    PYTHONDONTWRITEBYTECODE: '1'
+    LOG_LEVEL: INFO
+
+functions:
+  mcp:
+    handler: run.sh
+    description: Chess.com MCP server (streamable-HTTP transport behind Lambda Web Adapter)
+    layers:
+      # AWS Lambda Web Adapter — published by AWS in every region under account
+      # 753240598075. Bump the version suffix from the latest release at
+      # https://github.com/awslabs/aws-lambda-web-adapter/releases — the ARN
+      # path is `LambdaAdapterLayerX86` for x86_64 and `LambdaAdapterLayerArm64`
+      # for arm64.
+      - arn:aws:lambda:${self:provider.region}:753240598075:layer:LambdaAdapterLayerX86:24
+    # Public Function URL — no IAM auth (Serverless v3 default when `url: true`).
+    # Chess.com's API is itself public, so the data surface is fine; the cost
+    # surface is on your account. Cap blast radius with `reservedConcurrency`
+    # below, or switch to `url: { authorizer: aws_iam }` to require signed
+    # requests.
+    url: true
+    # reservedConcurrency: 10  # uncomment to cap concurrent executions
+
+package:
+  patterns:
+    - '!**'
+    - 'src/**'
+    - 'run.sh'
+    - 'requirements.txt'
+
+plugins:
+  - serverless-python-requirements
+
+custom:
+  pythonRequirements:
+    fileName: requirements.txt
+    usePoetry: false
+    usePipenv: false
+    useDownloadCache: true
+    useStaticCache: true
+    slim: true
+    # Build manylinux wheels in Docker on macOS / Windows (mcp depends on
+    # pydantic which has a Rust extension). On Linux the host toolchain is
+    # already compatible, so we skip the docker round-trip.
+    dockerizePip: non-linux

@@ -42,3 +42,7 @@ htmlcov/
 
 # Miscellaneous
 .DS_Store
+
+# Serverless Framework
+.serverless/
+node_modules/

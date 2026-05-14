@@ -60,6 +60,12 @@ The whole server lives in two files under `src/chess_mcp/`:
 
 Coverage gate is **90%** (`fail_under = 90` in `pyproject.toml`); CI fails below that. Branch coverage is on.
 
+## AWS Lambda deployment
+
+A Serverless Framework v3 config (`serverless.yml`) deploys the server as a zip-package Lambda behind [AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter). LWA proxies Function URL HTTPS requests to a local HTTP server, so the Lambda handler is `run.sh`, which `exec python -m chess_mcp.lambda_app`. That module starts FastMCP with `transport="streamable-http"` on `$PORT` (8080 by default). Runtime deps come from `requirements.txt` (kept in sync with `pyproject.toml`) via `serverless-python-requirements`.
+
+When adding a runtime dep: bump both `pyproject.toml` and `requirements.txt` together, or regenerate the latter with `uv export --no-dev --no-hashes --format requirements-txt > requirements.txt`. The Lambda layer ARN in `serverless.yml` (`LambdaAdapterLayerX86:24`) is the LWA version pin — bump from [the LWA releases page](https://github.com/awslabs/aws-lambda-web-adapter/releases) when you need a newer build. Function URL auth is `NONE` by default — see the comment in `serverless.yml` before changing it.
+
 ## CI/CD
 
 - `.github/workflows/tests.yml` (`CI`) — installs via `uv`, runs `pytest --cov --junitxml=junit.xml`, uploads to Codecov, then builds the wheel.

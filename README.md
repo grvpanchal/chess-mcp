@@ -108,6 +108,27 @@ pytest
 pytest --cov=src --cov-report=term-missing
 ```
 
+## Deploy to AWS Lambda
+
+The repo ships a [Serverless Framework v3](https://www.serverless.com/framework/docs-providers-aws) config that packages chess-mcp as a zip Lambda behind [AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter). The function exposes a public **Function URL** and FastMCP's `streamable-http` transport — point any MCP client that supports streamable-HTTP at the URL.
+
+```sh
+# one-time
+npm install
+# AWS credentials must be present in env (or ~/.aws/credentials):
+#   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, optional AWS_REGION (default us-east-1)
+
+# deploy
+npm run deploy            # = serverless deploy
+npm run info              # shows the Function URL
+npm run logs              # tail CloudWatch logs
+npm run remove            # tear down the stack
+```
+
+The Function URL prints after deploy — `https://<id>.lambda-url.<region>.on.aws/mcp` is the MCP endpoint. The URL is open by default (no IAM auth); add throttling via `reservedConcurrency` in `serverless.yml` or switch the `authorizer` to `AWS_IAM` if you need to lock it down.
+
+Runtime deps live in `requirements.txt` (kept in sync with `pyproject.toml`); the `serverless-python-requirements` plugin installs them into the zip — on macOS/Windows it spins up Docker to build manylinux wheels for pydantic, so Docker must be running locally for the first deploy off those hosts.
+
 ## Available Tools
 
 ### Player Information
